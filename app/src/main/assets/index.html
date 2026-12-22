@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>PocketBench — 3D Electronics Workbench</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◈</span>
+      <div class="brand-text">
+        <b>PocketBench</b>
+        <small>BenchTwin · <span id="fps">30</span> fps</small>
+      </div>
+    </div>
+
+    <div class="repo-box">
+      <input id="repo" type="url" spellcheck="false" autocomplete="off"
+             placeholder="https://raw.githubusercontent.com/user/repo/main/"
+             value="https://raw.githubusercontent.com/anish-ai-anish/benchtwin-assets/master/">
+      <button id="loadRepo" class="btn primary" type="button">Load</button>
+    </div>
+
+    <div class="actions">
+      <button id="btnParts" class="btn" type="button">Parts</button>
+      <button id="btnWire" class="btn" type="button">Wire</button>
+      <button id="btnSweep" class="btn" type="button" title="AssetGC.sweep(true)">Sweep</button>
+      <button id="btnClear" class="btn danger" type="button" title="Release all refs and free GPU buffers">Clear</button>
+      <span id="gcHud" class="hud" title="AssetGC GPU pool">GC 0 KB</span>
+    </div>
+  </header>
+
+  <main id="workspace">
+    <section id="stage" aria-label="3D workbench viewports">
+      <canvas id="gl"></canvas>
+
+      <div class="pane-grid" aria-hidden="true">
+        <div class="pane main"><span class="pane-tag">PERSPECTIVE</span></div>
+        <div class="pane top"><span class="pane-tag">TOP · ORTHO</span></div>
+        <div class="pane front"><span class="pane-tag">FRONT · ORTHO</span></div>
+      </div>
+
+      <div id="arcOverlay" aria-hidden="true">
+        <svg id="arcSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div id="hint">Drag to orbit · pinch to zoom · tap a part to inspect</div>
+      <div id="toast" role="status"></div>
+
+      <div id="drawer" aria-label="Component library">
+        <div class="drawer-head">
+          <div>
+            <b>Component library</b>
+            <small id="libMeta">40 parts · zero bundled meshes</small>
+          </div>
+          <button id="btnCloseParts" class="btn tiny" type="button">Close</button>
+        </div>
+        <div id="cats" class="cats"></div>
+        <div id="partGrid" class="part-grid"></div>
+      </div>
+    </section>
+
+    <aside id="inspector" aria-label="Inspector">
+      <div class="ins-head">
+        <div class="ins-title">
+          <small>INSPECTOR</small>
+          <h2 id="selName">No part selected</h2>
+        </div>
+        <span id="selTag" class="tag">IDLE</span>
+      </div>
+
+      <div class="meter">
+        <div class="meter-cell">
+          <label>VOLTAGE</label>
+          <div><span id="volt">0.00</span><em>V</em></div>
+        </div>
+        <div class="meter-cell">
+          <label>CURRENT</label>
+          <div><span id="amp">0.0</span><em>mA</em></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><span class="sec-title">PINS</span><span id="pinHint" class="sec-note">tap a pin to set wire anchor</span></div>
+        <div id="pins" class="pins"><span class="muted">Select a part</span></div>
+      </div>
+
+      <div class="section" id="wireCtl" hidden>
+        <div class="sec-head"><span class="sec-title">3DS MAX ARC / SAG CONTROL</span><span id="wireTplNote" class="sec-note">spline_arc.json</span></div>
+        <div class="slider"><span>Sag</span><input id="sag" type="range" min="0" max="30" step="0.5" value="6"><b id="sagVal">6.0</b></div>
+        <div class="slider"><span>Arc lift</span><input id="lift" type="range" min="0" max="40" step="0.5" value="0"><b id="liftVal">0.0</b></div>
+        <div class="slider"><span>Curve</span><input id="tens" type="range" min="0.15" max="1.2" step="0.01" value="0.4"><b id="tensVal">0.40</b></div>
+        <div class="row">
+          <button id="btnResetArc" class="btn tiny" type="button">Reset handles</button>
+          <button id="btnDelWire" class="btn tiny danger" type="button">Delete wire</button>
+        </div>
+      </div>
+
+      <div class="section grow">
+        <div class="sec-head"><span class="sec-title">WIRE LOG</span><span id="wireCount" class="count">0</span></div>
+        <div id="wireLog" class="wirelog"><span class="muted">No wires yet</span></div>
+      </div>
+
+      <div class="gcbox">
+        <div class="gcrow"><span>AssetGC pool</span><b id="gcPool">0 / 0</b></div>
+        <div class="gcbar"><i id="gcBar"></i></div>
+        <div class="gcrow"><span id="gcBytes">0 KB</span><span>cap 1.5 MB</span></div>
+        <div class="gcrow small"><span id="gcInfo">refs 0 · evict 0 · sweeps 0</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="dock">
+    <div class="dock-tabs">
+      <button class="tab active" data-tab="code" type="button">Code</button>
+      <button class="tab" data-tab="serial" type="button">Serial</button>
+      <button class="tab" data-tab="schem" type="button">Schematic</button>
+      <span id="streamState" class="stream-state">loading manifest…</span>
+    </div>
+    <div class="dock-body">
+      <pre id="dockCode" class="dock-pane active"></pre>
+      <pre id="dockSerial" class="dock-pane"></pre>
+      <div id="dockSchem" class="dock-pane"></div>
+    </div>
+  </footer>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
