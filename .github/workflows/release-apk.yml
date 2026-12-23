@@ -119,6 +119,7 @@ jobs:
           name: PocketBench-${{ steps.ver.outputs.version }}
           path: ${{ env.APK_NAME }}
           if-no-files-found: error
+          retention-days: 1
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
